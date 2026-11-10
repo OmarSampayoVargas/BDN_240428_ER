@@ -1,0 +1,910 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Diccionario local • Práctica 03</title><style>body{font:16px system-ui;max-width:1200px;margin:35px auto;padding:0 20px;color:#17334b}h1{font-size:32px}h2{padding-top:30px;border-top:2px solid #d6e5ec}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;border:1px solid #d1dce4;text-align:left}th{background:#eaf2f7}pre{white-space:pre-wrap;background:#f3f6f8;padding:15px}nav{line-height:2.2}a{color:#086a9a}small{color:#526b7b}</style><h1>Diccionario de datos • Práctica 03</h1><p>Omar de Jesús Sampayo Vargas · 240428 · MySQL local, 10 de noviembre de 2026</p><p>25 tablas · 72 triggers · 25 vistas. Obtenido del catálogo real de db_test. Los archivos de octubre describen otro entorno y se conservan como históricos.</p><p><a href="index.html">Abrir MERE en el visor Archify del proyecto</a></p><nav><a href="#tb_buyer_orders">tb_buyer_orders</a> · <a href="#tb_carts">tb_carts</a> · <a href="#tb_logs">tb_logs</a> · <a href="#tb_payment_transactions">tb_payment_transactions</a> · <a href="#tb_payments">tb_payments</a> · <a href="#tb_people">tb_people</a> · <a href="#tb_products">tb_products</a> · <a href="#tb_seller_orders">tb_seller_orders</a> · <a href="#tb_shipments">tb_shipments</a> · <a href="#tb_user_addresses">tb_user_addresses</a> · <a href="#tb_users">tb_users</a> · <a href="#tbb_orders">tbb_orders</a> · <a href="#tbc_categories">tbc_categories</a> · <a href="#tbc_countries">tbc_countries</a> · <a href="#tbc_payment_methods_types">tbc_payment_methods_types</a> · <a href="#tbc_person_names">tbc_person_names</a> · <a href="#tbd_address_components">tbd_address_components</a> · <a href="#tbd_cart_items">tbd_cart_items</a> · <a href="#tbd_carts_items">tbd_carts_items</a> · <a href="#tbd_order_items">tbd_order_items</a> · <a href="#tbd_products_categories">tbd_products_categories</a> · <a href="#tbd_products_users_providers">tbd_products_users_providers</a> · <a href="#tbd_shipment_items">tbd_shipment_items</a> · <a href="#tbd_user_payment_methods">tbd_user_payment_methods</a> · <a href="#tbd_users_wishlist_products">tbd_users_wishlist_products</a> · </nav><h2 id="tb_buyer_orders">tb_buyer_orders</h2><p>Pedidos por vendedor</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>seller_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>subtotal</td><td>decimal(12,2)</td><td></td><td>NO</td><td>0.00</td><td></td></tr><tr><td>shipping_cost</td><td>decimal(12,2)</td><td></td><td>NO</td><td>0.00</td><td></td></tr><tr><td>fulfillment_status</td><td>enum(&#x27;Pending&#x27;,&#x27;Accepted&#x27;,&#x27;Preparing&#x27;,&#x27;Sent&#x27;,&#x27;Delivered&#x27;,&#x27;Canceled&#x27;,&#x27;Returned&#x27;)</td><td></td><td>NO</td><td>Pending</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_buyer_orders_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;seller_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;seller_ID&quot;,
+      &quot;column_name&quot;: &quot;seller_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_buyer_orders_chk_1&quot;,
+      &quot;check_clause&quot;: &quot;(`subtotal` &gt;= 0)&quot;
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tb_buyer_orders_chk_2&quot;,
+      &quot;check_clause&quot;: &quot;(`shipping_cost` &gt;= 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tb_carts">tb_carts</h2><p>Carrito por usuario</p><small>1 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>user_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>YES</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_carts_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_cart_user&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tb_logs">tb_logs</h2><p>Auditoría histórica propia y operaciones actuales</p><small>76478 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>table_name</td><td>varchar(100)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>operation</td><td>enum(&#x27;Create&#x27;,&#x27;Read&#x27;,&#x27;Update&#x27;,&#x27;Delete&#x27;)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>db_user</td><td>varchar(80)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>description</td><td>text</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>operation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>operation_status</td><td>bit(1)</td><td></td><td>YES</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>record_key</td><td>varchar(255)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>old_values</td><td>json</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>new_values</td><td>json</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>db_roles</td><td>text</td><td></td><td>YES</td><td>None</td><td></td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tb_payment_transactions">tb_payment_transactions</h2><p>Eventos y transacciones de pago</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>payment_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>event_type</td><td>enum(&#x27;Created&#x27;,&#x27;Authorized&#x27;,&#x27;Captured&#x27;,&#x27;Failed&#x27;,&#x27;Refunded&#x27;,&#x27;PartiallyRefunded&#x27;)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>amount</td><td>decimal(12,2)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>event_reference</td><td>varchar(150)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>remarks</td><td>text</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_payment_transactions_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;payment_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_payments&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;payment_ID&quot;,
+      &quot;column_name&quot;: &quot;payment_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_payment_transactions_chk_1&quot;,
+      &quot;check_clause&quot;: &quot;(`amount` &gt;= 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tb_payments">tb_payments</h2><p>Pagos asociados a pedidos</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>order_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>amount</td><td>decimal(12,2)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>currency</td><td>char(3)</td><td></td><td>NO</td><td>MXN</td><td></td></tr><tr><td>payment_method</td><td>enum(&#x27;Card&#x27;,&#x27;SPEI&#x27;,&#x27;Transfer&#x27;,&#x27;Cash&#x27;)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>provider</td><td>varchar(50)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>provider_reference</td><td>varchar(150)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>payment_status</td><td>enum(&#x27;Pending&#x27;,&#x27;Authorized&#x27;,&#x27;Paid&#x27;,&#x27;Failed&#x27;,&#x27;Refunded&#x27;,&#x27;PartiallyRefunded&#x27;)</td><td></td><td>NO</td><td>Pending</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>paid_date</td><td>datetime</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_payments_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;order_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbb_orders&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;order_ID&quot;,
+      &quot;column_name&quot;: &quot;order_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_payment_reference&quot;,
+      &quot;column_name&quot;: &quot;provider&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_payment_reference&quot;,
+      &quot;column_name&quot;: &quot;provider_reference&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_payments_chk_1&quot;,
+      &quot;check_clause&quot;: &quot;(`amount` &gt; 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tb_people">tb_people</h2><p>Datos de perfil de los usuarios de plataforma</p><small>17722 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>person_ID</td><td>bigint unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>user_ID</td><td>int unsigned</td><td>FK</td><td>YES</td><td>None</td><td></td></tr><tr><td>courtesy_title</td><td>varchar(20)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>given_names</td><td>varchar(150)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>family_names</td><td>varchar(150)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>birth_date</td><td>date</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>gender_ID</td><td>tinyint unsigned</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>country_code</td><td>char(2)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>phone</td><td>varchar(25)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>YES</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>YES</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_people_users&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;person_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;user_ID&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tb_products">tb_products</h2><p>Catálogo de productos</p><small>22012 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>SKU</td><td>varchar(50)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>name</td><td>varchar(250)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>description</td><td>text</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>current_price</td><td>decimal(10,2)</td><td></td><td>NO</td><td>0.00</td><td></td></tr><tr><td>current_stock</td><td>int unsigned</td><td></td><td>NO</td><td>0</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>YES</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;sku&quot;,
+      &quot;column_name&quot;: &quot;SKU&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tb_seller_orders">tb_seller_orders</h2><p>Órdenes de venta del modelo local.</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>order_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>seller_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>subtotal</td><td>decimal(12,2)</td><td></td><td>NO</td><td>0.00</td><td></td></tr><tr><td>shipping_cost</td><td>decimal(12,2)</td><td></td><td>NO</td><td>0.00</td><td></td></tr><tr><td>fulfillment_status</td><td>enum(&#x27;Pending&#x27;,&#x27;Accepted&#x27;,&#x27;Preparing&#x27;,&#x27;Sent&#x27;,&#x27;Delivered&#x27;,&#x27;Canceled&#x27;,&#x27;Returned&#x27;)</td><td></td><td>NO</td><td>Pending</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_seller_orders_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;order_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbb_orders&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tb_seller_orders_ibfk_2&quot;,
+      &quot;column_name&quot;: &quot;seller_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;seller_ID&quot;,
+      &quot;column_name&quot;: &quot;seller_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_order_seller&quot;,
+      &quot;column_name&quot;: &quot;order_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_order_seller&quot;,
+      &quot;column_name&quot;: &quot;seller_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_seller_orders_chk_1&quot;,
+      &quot;check_clause&quot;: &quot;(`subtotal` &gt;= 0)&quot;
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tb_seller_orders_chk_2&quot;,
+      &quot;check_clause&quot;: &quot;(`shipping_cost` &gt;= 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tb_shipments">tb_shipments</h2><p>Envíos asociados a una orden de vendedor y dirección.</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>seller_order_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>address_ID</td><td>bigint unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>tracking_code</td><td>varchar(100)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>carrier</td><td>varchar(80)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>status</td><td>enum(&#x27;Pending&#x27;,&#x27;Sent&#x27;,&#x27;Delivered&#x27;,&#x27;Returned&#x27;)</td><td></td><td>NO</td><td>Pending</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tb_shipments_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;seller_order_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_seller_orders&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tb_shipments_ibfk_2&quot;,
+      &quot;column_name&quot;: &quot;address_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_user_addresses&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;address_ID&quot;,
+      &quot;column_name&quot;: &quot;address_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;seller_order_ID&quot;,
+      &quot;column_name&quot;: &quot;seller_order_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;tracking_code&quot;,
+      &quot;column_name&quot;: &quot;tracking_code&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tb_user_addresses">tb_user_addresses</h2><p>Direcciones de usuario</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>bigint unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>user_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>address_label</td><td>varchar(100)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>recipient_name</td><td>varchar(150)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>recipient_phone</td><td>varchar(25)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>delivery_instructions</td><td>varchar(500)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>latitude</td><td>decimal(10,7)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>longitude</td><td>decimal(10,7)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>is_default</td><td>tinyint(1)</td><td></td><td>NO</td><td>0</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_addresses_users&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;idx_user_addresses&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;chk_coordinates&quot;,
+      &quot;check_clause&quot;: &quot;(((`latitude` is null) and (`longitude` is null)) or ((`latitude` is not null) and (`longitude` is not null)))&quot;
+    },
+    {
+      &quot;constraint_name&quot;: &quot;chk_latitude&quot;,
+      &quot;check_clause&quot;: &quot;(`latitude` between -(90) and 90)&quot;
+    },
+    {
+      &quot;constraint_name&quot;: &quot;chk_longitude&quot;,
+      &quot;check_clause&quot;: &quot;(`longitude` between -(180) and 180)&quot;
+    }
+  ]
+}</pre></details><h2 id="tb_users">tb_users</h2><p>Usuarios de la plataforma e-commerce</p><small>17733 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>email</td><td>varchar(80)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>nickname</td><td>varchar(100)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>password</td><td>varchar(255)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED on update CURRENT_TIMESTAMP</td></tr><tr><td>last_login</td><td>datetime</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;email&quot;,
+      &quot;column_name&quot;: &quot;email&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;nickname&quot;,
+      &quot;column_name&quot;: &quot;nickname&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uq_email&quot;,
+      &quot;column_name&quot;: &quot;email&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uq_nickname&quot;,
+      &quot;column_name&quot;: &quot;nickname&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbb_orders">tbb_orders</h2><p>Órdenes generales del modelo local.</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>key</td><td>varchar(40)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>User_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>total_products</td><td>int</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>total_cost</td><td>decimal(10,3)</td><td></td><td>NO</td><td>0.000</td><td></td></tr><tr><td>status_string</td><td>enum(&#x27;Registered&#x27;,&#x27;Wishlist&#x27;,&#x27;Payed&#x27;,&#x27;Canceled&#x27;,&#x27;Delivered&#x27;,&#x27;Devolved&#x27;,&#x27;Attended&#x27;,&#x27;Sended&#x27;)</td><td></td><td>NO</td><td>Registered</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>YES</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td></td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_user_2&quot;,
+      &quot;column_name&quot;: &quot;User_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;fk_user_2_idx&quot;,
+      &quot;column_name&quot;: &quot;User_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbc_categories">tbc_categories</h2><p>Jerarquía de categorías</p><small>100 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>name</td><td>varchar(120)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>description</td><td>text</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>sup_id_category</td><td>int unsigned</td><td>FK</td><td>YES</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_superior_category&quot;,
+      &quot;column_name&quot;: &quot;sup_id_category&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbc_categories&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;fk_superior_category&quot;,
+      &quot;column_name&quot;: &quot;sup_id_category&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;name&quot;,
+      &quot;column_name&quot;: &quot;name&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbc_countries">tbc_countries</h2><p>Países ISO alfa-2 admitidos por la simulación.</p><small>8 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>code</td><td>char(2)</td><td>PK </td><td>NO</td><td>None</td><td></td></tr><tr><td>name</td><td>varchar(80)</td><td></td><td>NO</td><td>None</td><td></td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;name&quot;,
+      &quot;column_name&quot;: &quot;name&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;code&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbc_payment_methods_types">tbc_payment_methods_types</h2><p>Tipos de métodos de pago</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>code</td><td>varchar(30)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>description</td><td>text</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;code_UNIQUE&quot;,
+      &quot;column_name&quot;: &quot;code&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbc_person_names">tbc_person_names</h2><p>Catálogo sintético de nombres y apellidos por país y género (1 masculino, 2 femenino).</p><small>34 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>country_code</td><td>char(2)</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>gender_ID</td><td>tinyint unsigned</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>given_name</td><td>varchar(80)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>family_name</td><td>varchar(80)</td><td></td><td>NO</td><td>None</td><td></td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbc_person_names_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;country_code&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbc_countries&quot;,
+      &quot;referenced_column_name&quot;: &quot;code&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uq_name&quot;,
+      &quot;column_name&quot;: &quot;country_code&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uq_name&quot;,
+      &quot;column_name&quot;: &quot;gender_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    },
+    {
+      &quot;index_name&quot;: &quot;uq_name&quot;,
+      &quot;column_name&quot;: &quot;given_name&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 3
+    },
+    {
+      &quot;index_name&quot;: &quot;uq_name&quot;,
+      &quot;column_name&quot;: &quot;family_name&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 4
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbd_address_components">tbd_address_components</h2><p>Componentes jerárquicos de una dirección</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>bigint unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>address_ID</td><td>bigint unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>value</td><td>varchar(255)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>component_type</td><td>varchar(50)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>address_sup_ID</td><td>bigint unsigned</td><td>FK</td><td>YES</td><td>None</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_component_address&quot;,
+      &quot;column_name&quot;: &quot;address_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_user_addresses&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;fk_component_parent&quot;,
+      &quot;column_name&quot;: &quot;address_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_address_components&quot;,
+      &quot;referenced_column_name&quot;: &quot;address_ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;fk_component_parent&quot;,
+      &quot;column_name&quot;: &quot;address_sup_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_address_components&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 2
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;idx_address_parent&quot;,
+      &quot;column_name&quot;: &quot;address_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;idx_address_parent&quot;,
+      &quot;column_name&quot;: &quot;address_sup_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 2
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_address_component&quot;,
+      &quot;column_name&quot;: &quot;address_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_address_component&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbd_cart_items">tbd_cart_items</h2><p>Carrito por oferta. Conserva la variante histórica tbd_carts_items.</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>cart_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_offer_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>quantity</td><td>int unsigned</td><td></td><td>NO</td><td>1</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_p03_cart_offer&quot;,
+      &quot;column_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_products_users_providers&quot;,
+      &quot;referenced_column_name&quot;: &quot;offer_ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_cart_items_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;cart_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_carts&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;cart_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    },
+    {
+      &quot;index_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;column_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;chk_cart_quantity&quot;,
+      &quot;check_clause&quot;: &quot;(`quantity` &gt; 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tbd_carts_items">tbd_carts_items</h2><p>Artículos y ofertas del carrito</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>cart_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>provider_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>quantity</td><td>int unsigned</td><td></td><td>NO</td><td>1</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbd_carts_items_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;cart_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_carts&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_carts_items_ibfk_2&quot;,
+      &quot;column_name&quot;: &quot;provider_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_products_users_providers&quot;,
+      &quot;referenced_column_name&quot;: &quot;user_ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_carts_items_ibfk_3&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_products_users_providers&quot;,
+      &quot;referenced_column_name&quot;: &quot;product_ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;cart_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;provider_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 3
+    },
+    {
+      &quot;index_name&quot;: &quot;product_ID&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;provider_ID&quot;,
+      &quot;column_name&quot;: &quot;provider_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;chk_carts_items_quantity&quot;,
+      &quot;check_clause&quot;: &quot;(`quantity` &gt; 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tbd_order_items">tbd_order_items</h2><p>Renglones de pedido vinculados a una oferta</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>int unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>seller_order_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_offer_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_name</td><td>varchar(255)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>quantity</td><td>int unsigned</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>unit_price</td><td>decimal(12,2)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>subtotal</td><td>decimal(12,2)</td><td></td><td>YES</td><td>None</td><td>STORED GENERATED</td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_p03_item_offer&quot;,
+      &quot;column_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_products_users_providers&quot;,
+      &quot;referenced_column_name&quot;: &quot;offer_ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_order_items_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;seller_order_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_seller_orders&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;column_name&quot;: &quot;product_offer_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;seller_order_ID&quot;,
+      &quot;column_name&quot;: &quot;seller_order_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbd_order_items_chk_1&quot;,
+      &quot;check_clause&quot;: &quot;(`quantity` &gt; 0)&quot;
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_order_items_chk_2&quot;,
+      &quot;check_clause&quot;: &quot;(`unit_price` &gt;= 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tbd_products_categories">tbd_products_categories</h2><p>Relación entre productos y categorías</p><small>7000 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>category_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_category&quot;,
+      &quot;column_name&quot;: &quot;category_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbc_categories&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;fk_product&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_products&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;fk_product&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;category_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbd_products_users_providers">tbd_products_users_providers</h2><p>Ofertas de productos por proveedores o sellers</p><small>7000 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>user_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>type_ownership</td><td>enum(&#x27;Owner&#x27;,&#x27;Reseller&#x27;,&#x27;Distributor&#x27;)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>avalaible_date</td><td>datetime</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>NO</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr><tr><td>offer_ID</td><td>int unsigned</td><td></td><td>NO</td><td>None</td><td>auto_increment</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;fk_products2&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_products&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;fk_user1&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;fk_products2&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;offer_ID&quot;,
+      &quot;column_name&quot;: &quot;offer_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbd_shipment_items">tbd_shipment_items</h2><p>Renglones de pedido incluidos en un envío.</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>shipment_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>order_item_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>quantity</td><td>int unsigned</td><td></td><td>NO</td><td>None</td><td></td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbd_shipment_items_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;shipment_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_shipments&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_shipment_items_ibfk_2&quot;,
+      &quot;column_name&quot;: &quot;order_item_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbd_order_items&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;order_item_ID&quot;,
+      &quot;column_name&quot;: &quot;order_item_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;shipment_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;order_item_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbd_shipment_items_chk_1&quot;,
+      &quot;check_clause&quot;: &quot;(`quantity` &gt; 0)&quot;
+    }
+  ]
+}</pre></details><h2 id="tbd_user_payment_methods">tbd_user_payment_methods</h2><p>Referencias externas de métodos de pago</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>ID</td><td>bigint unsigned</td><td>PK </td><td>NO</td><td>None</td><td>auto_increment</td></tr><tr><td>user_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>payment_method_type_ID</td><td>int unsigned</td><td>FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>provider</td><td>varchar(60)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>provider_method_ref</td><td>varchar(255)</td><td></td><td>NO</td><td>None</td><td></td></tr><tr><td>label</td><td>varchar(100)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>last_four</td><td>char(4)</td><td></td><td>YES</td><td>None</td><td></td></tr><tr><td>is_default</td><td>tinyint(1)</td><td></td><td>NO</td><td>0</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>YES</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbd_user_payment_methods_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_user_payment_methods_ibfk_2&quot;,
+      &quot;column_name&quot;: &quot;payment_method_type_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tbc_payment_methods_types&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;payment_method_type_ID&quot;,
+      &quot;column_name&quot;: &quot;payment_method_type_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_provider_method&quot;,
+      &quot;column_name&quot;: &quot;provider&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;uk_provider_method&quot;,
+      &quot;column_name&quot;: &quot;provider_method_ref&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    },
+    {
+      &quot;index_name&quot;: &quot;user_ID&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details><h2 id="tbd_users_wishlist_products">tbd_users_wishlist_products</h2><p>Lista de deseos de usuarios</p><small>0 registros al generar el catálogo</small><table><tr><th>Atributo</th><th>Tipo</th><th>Llave</th><th>Admite NULL</th><th>Predeterminado</th><th>Extra</th></tr><tr><td>user_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>product_ID</td><td>int unsigned</td><td>PK FK</td><td>NO</td><td>None</td><td></td></tr><tr><td>status</td><td>bit(1)</td><td></td><td>NO</td><td>b&#x27;1&#x27;</td><td></td></tr><tr><td>creation_date</td><td>datetime</td><td></td><td>NO</td><td>CURRENT_TIMESTAMP</td><td>DEFAULT_GENERATED</td></tr><tr><td>last_update</td><td>datetime</td><td></td><td>NO</td><td>None</td><td>on update CURRENT_TIMESTAMP</td></tr></table><details><summary>Relaciones, índices y restricciones</summary><pre>{
+  &quot;foreign_keys&quot;: [
+    {
+      &quot;constraint_name&quot;: &quot;tbd_users_wishlist_products_ibfk_1&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_users&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    },
+    {
+      &quot;constraint_name&quot;: &quot;tbd_users_wishlist_products_ibfk_2&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;referenced_table_name&quot;: &quot;tb_products&quot;,
+      &quot;referenced_column_name&quot;: &quot;ID&quot;,
+      &quot;ordinal_position&quot;: 1
+    }
+  ],
+  &quot;indexes&quot;: [
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;user_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 1
+    },
+    {
+      &quot;index_name&quot;: &quot;PRIMARY&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 0,
+      &quot;seq_in_index&quot;: 2
+    },
+    {
+      &quot;index_name&quot;: &quot;product_ID&quot;,
+      &quot;column_name&quot;: &quot;product_ID&quot;,
+      &quot;non_unique&quot;: 1,
+      &quot;seq_in_index&quot;: 1
+    }
+  ],
+  &quot;checks&quot;: []
+}</pre></details></html>
